@@ -33,30 +33,24 @@
     if (article) show(article, true);
     else if (!location.hash) show(first);
   });
-  const notice = document.querySelector('.toast');
-  const fallback = document.getElementById('copy-fallback');
-  const textarea = document.getElementById('copy-text');
-  let timer;
-  let copyTrigger;
-  document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
-    const href = new URL(location.href);
-    href.hash = button.dataset.copy;
-    const value = button.parentElement.querySelector('p').textContent + '\n' + href.href;
-    try {
-      await navigator.clipboard.writeText(value);
-      notice.textContent = 'Comeback and section link copied.';
-      clearTimeout(timer);
-      timer = setTimeout(() => { notice.textContent = ''; }, 2500);
-    } catch {
-      copyTrigger = button;
-      fallback.hidden = false;
-      textarea.value = value;
-      textarea.focus(); textarea.select();
-    }
-  }));
-  document.getElementById('dismiss-copy').addEventListener('click', () => {
-    fallback.hidden = true;
-    if (copyTrigger) copyTrigger.focus();
+  // Each answer stays with its chapter as readers move around the page.
+  document.querySelectorAll('.shot').forEach(shot => {
+    const choices = shot.querySelector('.shot-choices');
+    const buttons = [...choices.querySelectorAll('button')];
+    const answer = choices.querySelector('[data-answer]');
+    const status = shot.querySelector('.shot-status');
+    const receipt = shot.querySelector('.shot-receipt');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      for (const choice of buttons) {
+        choice.setAttribute('aria-pressed', String(choice === button));
+      }
+      shot.classList.add('answered');
+      status.textContent = button === answer
+        ? 'You called it. ' + answer.textContent + '.'
+        : 'The answer is ' + answer.textContent + '.';
+      receipt.hidden = false;
+    }));
+    choices.hidden = false;
   });
   const dialog = document.getElementById('lightbox');
   const picture = document.getElementById('large-image');
